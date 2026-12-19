@@ -20,6 +20,12 @@ try
             Console.WriteLine($"Created: {PdfMerger.Merge(args.Skip(1).ToList())}");
             return 0;
 
+        case "merge-collect":
+            string? merged = MergeCollector.Collect(args[1]);
+            if (merged != null)
+                Console.WriteLine($"Created: {merged}");
+            return 0;
+
         case "split":
             foreach (string file in PdfSplitter.SplitPages(args[1]))
                 Console.WriteLine($"Created: {file}");

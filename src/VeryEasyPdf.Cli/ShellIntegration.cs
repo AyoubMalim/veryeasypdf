@@ -9,6 +9,7 @@ public static class ShellIntegration
 
     public static void Install(string exePath)
     {
+        Uninstall();
         using (var menu = Registry.CurrentUser.CreateSubKey(Root))
         {
             menu.SetValue("MUIVerb", "VeryEasyPdf");
@@ -16,10 +17,11 @@ public static class ShellIntegration
             menu.SetValue("SubCommands", "");
         }
 
-        AddVerb("01split", "Split into pages", $"\"{exePath}\" split \"%1\"");
-        AddVerb("02rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
-        AddVerb("03rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
-        AddVerb("04rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
+        AddVerb("01merge", "Merge selected PDFs", $"\"{exePath}\" merge-collect \"%1\"");
+        AddVerb("02split", "Split into pages", $"\"{exePath}\" split \"%1\"");
+        AddVerb("03rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
+        AddVerb("04rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
+        AddVerb("05rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
     }
 
     public static void Uninstall()
@@ -35,3 +37,4 @@ public static class ShellIntegration
         cmd.SetValue("", command);
     }
 }
+
