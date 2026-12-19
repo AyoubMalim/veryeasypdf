@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VeryEasyPdf.Cli/VeryEasyPdf.Cli.csproj" />
+    <Project Path="src/VeryEasyPdf.Core/VeryEasyPdf.Core.csproj" />
+  </Folder>
+</Solution>
