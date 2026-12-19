@@ -42,8 +42,8 @@ public static class ImagesToPdf
                 double height = image.PixelHeight * 0.75;
 
                 PdfPage page = document.AddPage();
-                page.Width = width;
-                page.Height = height;
+                page.Width = XUnit.FromPoint(width);
+                page.Height = XUnit.FromPoint(height);
 
                 using var gfx = XGraphics.FromPdfPage(page);
                 gfx.DrawImage(image, 0, 0, width, height);
@@ -60,3 +60,4 @@ public static class ImagesToPdf
         return outputPath;
     }
 }
+

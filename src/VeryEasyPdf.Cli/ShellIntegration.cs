@@ -26,9 +26,11 @@ public static class ShellIntegration
         AddVerb(pdfRoot, "02split", "Split into pages", $"\"{exePath}\" split \"%1\"");
         AddVerb(pdfRoot, "03tojpg", "Convert to JPG", $"\"{exePath}\" pdf2jpg \"%1\"");
         AddVerb(pdfRoot, "04topng", "Convert to PNG", $"\"{exePath}\" pdf2png \"%1\"");
-        AddVerb(pdfRoot, "05rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
-        AddVerb(pdfRoot, "06rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
-        AddVerb(pdfRoot, "07rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
+        AddVerb(pdfRoot, "05protect", "Protect with password", $"\"{exePath}\" protect \"%1\"");
+        AddVerb(pdfRoot, "06unprotect", "Remove password", $"\"{exePath}\" unprotect \"%1\"");
+        AddVerb(pdfRoot, "07rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
+        AddVerb(pdfRoot, "08rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
+        AddVerb(pdfRoot, "09rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
 
         foreach (string ext in ImageExtensions)
         {

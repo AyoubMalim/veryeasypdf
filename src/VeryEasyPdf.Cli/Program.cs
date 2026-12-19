@@ -10,6 +10,8 @@ if (args.Length == 0)
     Console.WriteLine("  veryeasypdf pdf2jpg <file.pdf>");
     Console.WriteLine("  veryeasypdf pdf2png <file.pdf>");
     Console.WriteLine("  veryeasypdf img2pdf <image1> <image2> ...");
+    Console.WriteLine("  veryeasypdf protect <file.pdf> [password]");
+    Console.WriteLine("  veryeasypdf unprotect <file.pdf> [password]");
     Console.WriteLine("  veryeasypdf install");
     Console.WriteLine("  veryeasypdf uninstall");
     return 1;
@@ -52,6 +54,16 @@ try
                 Console.WriteLine($"Created: {pdf}");
             return 0;
 
+        case "protect":
+            string newPassword = args.Length > 2 ? args[2] : ConsolePrompt.ReadNew();
+            Console.WriteLine($"Created: {PdfProtector.Protect(args[1], newPassword)}");
+            return 0;
+
+        case "unprotect":
+            string currentPassword = args.Length > 2 ? args[2] : ConsolePrompt.Read("Enter password");
+            Console.WriteLine($"Created: {PdfProtector.Unprotect(args[1], currentPassword)}");
+            return 0;
+
         case "install":
             ShellIntegration.Install(Environment.ProcessPath!);
             Console.WriteLine("Context menu installed.");
@@ -70,5 +82,10 @@ try
 catch (Exception ex)
 {
     Console.Error.WriteLine($"Error: {ex.Message}");
+    if (!Console.IsInputRedirected)
+    {
+        Console.WriteLine("Press any key to close...");
+        Console.ReadKey(true);
+    }
     return 2;
 }

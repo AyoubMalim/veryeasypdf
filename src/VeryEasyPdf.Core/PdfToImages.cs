@@ -1,4 +1,5 @@
-﻿using PdfSharp.Pdf.IO;
+﻿#pragma warning disable CA1416
+using PdfSharp.Pdf.IO;
 using PDFtoImage;
 
 namespace VeryEasyPdf.Core;
@@ -8,7 +9,7 @@ public static class PdfToImages
     public static IReadOnlyList<string> Run(string inputPath, string format)
     {
         int pageCount;
-        using (var document = PdfReader.Open(inputPath, PdfDocumentOpenMode.InformationOnly))
+        using (var document = PdfReader.Open(inputPath, PdfDocumentOpenMode.Import))
             pageCount = document.PageCount;
 
         bool png = format.Equals("png", StringComparison.OrdinalIgnoreCase);
@@ -31,3 +32,5 @@ public static class PdfToImages
         return outputs;
     }
 }
+
+
