@@ -7,6 +7,9 @@ if (args.Length == 0)
     Console.WriteLine("  veryeasypdf merge <file1.pdf> <file2.pdf> ...");
     Console.WriteLine("  veryeasypdf split <file.pdf>");
     Console.WriteLine("  veryeasypdf rotate <file.pdf> [90|180|270]");
+    Console.WriteLine("  veryeasypdf pdf2jpg <file.pdf>");
+    Console.WriteLine("  veryeasypdf pdf2png <file.pdf>");
+    Console.WriteLine("  veryeasypdf img2pdf <image1> <image2> ...");
     Console.WriteLine("  veryeasypdf install");
     Console.WriteLine("  veryeasypdf uninstall");
     return 1;
@@ -21,7 +24,7 @@ try
             return 0;
 
         case "merge-collect":
-            string? merged = MergeCollector.Collect(args[1]);
+            string? merged = SelectionCollector.Collect("merge", args[1], files => PdfMerger.Merge(files));
             if (merged != null)
                 Console.WriteLine($"Created: {merged}");
             return 0;
@@ -34,6 +37,19 @@ try
         case "rotate":
             int degrees = args.Length > 2 ? int.Parse(args[2]) : 90;
             Console.WriteLine($"Created: {PdfRotator.Rotate(args[1], degrees)}");
+            return 0;
+
+        case "pdf2jpg":
+        case "pdf2png":
+            string format = args[0].Substring(3);
+            foreach (string file in PdfToImages.Run(args[1], format))
+                Console.WriteLine($"Created: {file}");
+            return 0;
+
+        case "img2pdf":
+            string? pdf = SelectionCollector.Collect("img2pdf", args[1], files => ImagesToPdf.Run(files));
+            if (pdf != null)
+                Console.WriteLine($"Created: {pdf}");
             return 0;
 
         case "install":

@@ -5,36 +5,53 @@ namespace VeryEasyPdf.Cli;
 
 public static class ShellIntegration
 {
-    private const string Root = @"Software\Classes\SystemFileAssociations\.pdf\shell\VeryEasyPdf";
+    private const string Classes = @"Software\Classes\SystemFileAssociations";
+
+    private static readonly string[] ImageExtensions =
+        { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff", ".webp" };
 
     public static void Install(string exePath)
     {
         Uninstall();
-        using (var menu = Registry.CurrentUser.CreateSubKey(Root))
+
+        string pdfRoot = $@"{Classes}\.pdf\shell\VeryEasyPdf";
+        using (var menu = Registry.CurrentUser.CreateSubKey(pdfRoot))
         {
             menu.SetValue("MUIVerb", "VeryEasyPdf");
             menu.SetValue("Icon", $"\"{exePath}\"");
             menu.SetValue("SubCommands", "");
         }
 
-        AddVerb("01merge", "Merge selected PDFs", $"\"{exePath}\" merge-collect \"%1\"");
-        AddVerb("02split", "Split into pages", $"\"{exePath}\" split \"%1\"");
-        AddVerb("03rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
-        AddVerb("04rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
-        AddVerb("05rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
+        AddVerb(pdfRoot, "01merge", "Merge selected PDFs", $"\"{exePath}\" merge-collect \"%1\"");
+        AddVerb(pdfRoot, "02split", "Split into pages", $"\"{exePath}\" split \"%1\"");
+        AddVerb(pdfRoot, "03tojpg", "Convert to JPG", $"\"{exePath}\" pdf2jpg \"%1\"");
+        AddVerb(pdfRoot, "04topng", "Convert to PNG", $"\"{exePath}\" pdf2png \"%1\"");
+        AddVerb(pdfRoot, "05rotate90", "Rotate 90 right", $"\"{exePath}\" rotate \"%1\" 90");
+        AddVerb(pdfRoot, "06rotate180", "Rotate 180", $"\"{exePath}\" rotate \"%1\" 180");
+        AddVerb(pdfRoot, "07rotate270", "Rotate 90 left", $"\"{exePath}\" rotate \"%1\" 270");
+
+        foreach (string ext in ImageExtensions)
+        {
+            using var verb = Registry.CurrentUser.CreateSubKey($@"{Classes}\{ext}\shell\VeryEasyPdf");
+            verb.SetValue("", "Convert to PDF (VeryEasyPdf)");
+            verb.SetValue("Icon", $"\"{exePath}\"");
+            using var cmd = verb.CreateSubKey("command");
+            cmd.SetValue("", $"\"{exePath}\" img2pdf \"%1\"");
+        }
     }
 
     public static void Uninstall()
     {
-        Registry.CurrentUser.DeleteSubKeyTree(Root, false);
+        Registry.CurrentUser.DeleteSubKeyTree($@"{Classes}\.pdf\shell\VeryEasyPdf", false);
+        foreach (string ext in ImageExtensions)
+            Registry.CurrentUser.DeleteSubKeyTree($@"{Classes}\{ext}\shell\VeryEasyPdf", false);
     }
 
-    private static void AddVerb(string key, string title, string command)
+    private static void AddVerb(string root, string key, string title, string command)
     {
-        using var verb = Registry.CurrentUser.CreateSubKey($@"{Root}\shell\{key}");
+        using var verb = Registry.CurrentUser.CreateSubKey($@"{root}\shell\{key}");
         verb.SetValue("", title);
         using var cmd = verb.CreateSubKey("command");
         cmd.SetValue("", command);
     }
 }
-
