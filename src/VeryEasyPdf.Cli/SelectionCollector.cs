@@ -15,7 +15,7 @@ public static class SelectionCollector
 
         string[] files = File.ReadAllLines(queueFile)
             .Distinct()
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(f => Path.GetFileName(f), new NaturalStringComparer())
             .ToArray();
         File.Delete(queueFile);
 
@@ -38,3 +38,5 @@ public static class SelectionCollector
         }
     }
 }
+
+

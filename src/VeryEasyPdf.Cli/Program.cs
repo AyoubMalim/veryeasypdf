@@ -12,6 +12,9 @@ if (args.Length == 0)
     Console.WriteLine("  veryeasypdf img2pdf <image1> <image2> ...");
     Console.WriteLine("  veryeasypdf protect <file.pdf> [password]");
     Console.WriteLine("  veryeasypdf unprotect <file.pdf> [password]");
+    Console.WriteLine("  veryeasypdf extract <file.pdf> [pages]");
+    Console.WriteLine("  veryeasypdf delete-pages <file.pdf> [pages]");
+    Console.WriteLine("  veryeasypdf compress <file.pdf> [low|medium|strong]");
     Console.WriteLine("  veryeasypdf install");
     Console.WriteLine("  veryeasypdf uninstall");
     return 1;
@@ -29,6 +32,12 @@ try
             string? merged = SelectionCollector.Collect("merge", args[1], files => PdfMerger.Merge(files));
             if (merged != null)
                 Console.WriteLine($"Created: {merged}");
+            return 0;
+
+        case "merge-ordered":
+            string? orderedMerge = SelectionCollector.Collect("mergeordered", args[1], files => PdfMerger.Merge(MergeOrder.Choose(files)));
+            if (orderedMerge != null)
+                Console.WriteLine($"Created: {orderedMerge}");
             return 0;
 
         case "split":
@@ -64,6 +73,24 @@ try
             Console.WriteLine($"Created: {PdfProtector.Unprotect(args[1], currentPassword)}");
             return 0;
 
+        case "extract":
+            Console.WriteLine($"Created: {PdfPageEditor.Extract(args[1], PagePicker.Pick(args, "Extract selected pages"))}");
+            return 0;
+
+        case "delete-pages":
+            Console.WriteLine($"Created: {PdfPageEditor.Delete(args[1], PagePicker.Pick(args, "Delete selected pages"))}");
+            return 0;
+
+        case "compress":
+            CompressionLevel compressionLevel = args.Length > 2
+                ? Enum.Parse<CompressionLevel>(args[2], true)
+                : CompressionLevel.Medium;
+            string compressed = PdfCompressor.Compress(args[1], compressionLevel);
+            long sizeBefore = new FileInfo(args[1]).Length;
+            long sizeAfter = new FileInfo(compressed).Length;
+            Console.WriteLine($"Created: {compressed} ({sizeBefore / 1024} KB -> {sizeAfter / 1024} KB)");
+            return 0;
+
         case "install":
             ShellIntegration.Install(Environment.ProcessPath!);
             Console.WriteLine("Context menu installed.");
@@ -79,6 +106,10 @@ try
             return 1;
     }
 }
+catch (OperationCanceledException)
+{
+    return 0;
+}
 catch (Exception ex)
 {
     Console.Error.WriteLine($"Error: {ex.Message}");
@@ -89,3 +120,7 @@ catch (Exception ex)
     }
     return 2;
 }
+
+
+
+
