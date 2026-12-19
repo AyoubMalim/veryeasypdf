@@ -1,8 +1,14 @@
-﻿using VeryEasyPdf.Core;
+﻿using VeryEasyPdf.Cli;
+using VeryEasyPdf.Core;
 
 if (args.Length == 0)
 {
-    Console.WriteLine("Usage: veryeasypdf merge <file1.pdf> <file2.pdf> ...");
+    Console.WriteLine("Usage:");
+    Console.WriteLine("  veryeasypdf merge <file1.pdf> <file2.pdf> ...");
+    Console.WriteLine("  veryeasypdf split <file.pdf>");
+    Console.WriteLine("  veryeasypdf rotate <file.pdf> [90|180|270]");
+    Console.WriteLine("  veryeasypdf install");
+    Console.WriteLine("  veryeasypdf uninstall");
     return 1;
 }
 
@@ -11,8 +17,27 @@ try
     switch (args[0].ToLowerInvariant())
     {
         case "merge":
-            string result = PdfMerger.Merge(args.Skip(1).ToList());
-            Console.WriteLine($"Created: {result}");
+            Console.WriteLine($"Created: {PdfMerger.Merge(args.Skip(1).ToList())}");
+            return 0;
+
+        case "split":
+            foreach (string file in PdfSplitter.SplitPages(args[1]))
+                Console.WriteLine($"Created: {file}");
+            return 0;
+
+        case "rotate":
+            int degrees = args.Length > 2 ? int.Parse(args[2]) : 90;
+            Console.WriteLine($"Created: {PdfRotator.Rotate(args[1], degrees)}");
+            return 0;
+
+        case "install":
+            ShellIntegration.Install(Environment.ProcessPath!);
+            Console.WriteLine("Context menu installed.");
+            return 0;
+
+        case "uninstall":
+            ShellIntegration.Uninstall();
+            Console.WriteLine("Context menu removed.");
             return 0;
 
         default:
